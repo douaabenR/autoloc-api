@@ -1,9 +1,9 @@
 package tn.esprit.autoloc.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import tn.esprit.autoloc.domain.*;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.*;
@@ -12,6 +12,7 @@ import tn.esprit.autoloc.web.dto.ReservationWithContratRequestDTO;
 import tn.esprit.autoloc.web.mapper.ReservationMapper;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -162,6 +163,24 @@ public class ReservationServiceImpl implements IReservationService {
         savedReservation.setContrat(contrat);
 
         return reservationMapper.toDto(savedReservation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Reservation> findByClientVehiculeAndDateFinBetween(
+            Long clientId, Long vehiculeId, LocalDate dateDebut, LocalDate dateFin) {
+        if (dateDebut == null || dateFin == null || dateFin.isBefore(dateDebut)) {
+            throw new IllegalArgumentException("La période de dates est invalide.");
+        }
+        return reservationRepository
+                .findByClient_IdClientAndVehicule_IdVehiculeAndDateFinBetweenOrderByDateFinDesc(
+                        clientId, vehiculeId, dateDebut, dateFin);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ClientReservationCountProjection> trouverTopCinqClients() {
+        return reservationRepository.trouverTopClientsParReservations(PageRequest.of(0, 5));
     }
 
     private void validate(Reservation reservation) {

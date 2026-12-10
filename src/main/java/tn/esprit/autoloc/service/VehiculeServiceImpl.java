@@ -133,6 +133,18 @@ public class VehiculeServiceImpl implements IVehiculeService {
                 vehiculeRepository.save(vehicule));
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<Vehicule> trouverVehiculesDisponibles(
+            String ville, CategorieVehicule categorie, LocalDate dateDebut, LocalDate dateFin) {
+        if (ville == null || ville.isBlank() || categorie == null
+                || dateDebut == null || dateFin == null || !dateFin.isAfter(dateDebut)) {
+            throw new IllegalArgumentException("La ville, la catégorie et une période valide sont obligatoires.");
+        }
+        return vehiculeRepository.trouverVehiculesDisponibles(
+                ville, categorie, dateDebut, dateFin, StatutVehicule.DISPONIBLE);
+    }
+
     private void validate(Vehicule vehicule) {
 
         if (vehicule == null) {

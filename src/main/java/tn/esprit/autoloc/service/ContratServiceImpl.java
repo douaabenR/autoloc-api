@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.autoloc.domain.Contrat;
 import tn.esprit.autoloc.domain.Reservation;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
+import tn.esprit.autoloc.repository.AgenceChiffreAffairesProjection;
 import tn.esprit.autoloc.repository.IContratRepository;
 import tn.esprit.autoloc.repository.IReservationRepository;
 import tn.esprit.autoloc.web.dto.ContratResponseDto;
@@ -13,6 +14,7 @@ import tn.esprit.autoloc.web.mapper.ContratMapper;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 
@@ -103,6 +105,31 @@ public class ContratServiceImpl implements IContratService {
         Contrat saved = contratRepository.save(contrat);
         reservation.setContrat(saved);
         return contratMapper.toDto(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrat> findByClientNomAndPrenom(String nom, String prenom) {
+        return contratRepository.findByReservation_Client_NomAndReservation_Client_Prenom(
+                nom, prenom);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<AgenceChiffreAffairesProjection> calculerChiffreAffairesParAgence() {
+        return contratRepository.calculerChiffreAffairesParAgence();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Contrat> findArrivantAEcheanceDansHeures(long heures) {
+        if (heures <= 0) {
+            throw new IllegalArgumentException("Le nombre d'heures doit être positif.");
+        }
+
+        LocalDateTime maintenant = LocalDateTime.now();
+        return contratRepository.findByReservationDateFinBetween(
+                maintenant.toLocalDate(), maintenant.plusHours(heures).toLocalDate());
     }
 
     private void validate(Contrat contrat) {

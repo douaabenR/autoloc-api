@@ -6,6 +6,7 @@ import tn.esprit.autoloc.domain.Agence;
 import tn.esprit.autoloc.exception.ResourceNotFoundException;
 import tn.esprit.autoloc.repository.IAgenceRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -51,6 +52,15 @@ public class AgenceServiceImpl implements IAgenceService {
             throw new ResourceNotFoundException("Agence", id);
         }
         agenceRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Agence> findWithContractsAbove(BigDecimal montant) {
+        if (montant == null) {
+            throw new IllegalArgumentException("Le montant minimal est obligatoire.");
+        }
+        return agenceRepository
+                .findDistinctByVehicules_Reservations_Contrat_MontantTotalGreaterThan(montant);
     }
 
     private void validate(Agence agence) {
